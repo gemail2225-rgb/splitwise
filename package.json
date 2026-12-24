@@ -1,0 +1,13 @@
+{
+  "name": "splitwise-style-expense-sharing",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i ./css/styles.css -o ./css/tailwind.css --minify",
+    "dev": "node ./scripts/dev-server.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

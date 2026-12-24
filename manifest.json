@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Splitwise",
+  "short_name": "Splitwise",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "description": "Track shared group expenses and settle balances in Indian rupees.",
+  "background_color": "#f8fafc",
+  "theme_color": "#1CC29F",
+  "icons": [
+    { "src": "icons/app-icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

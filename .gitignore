@@ -1,0 +1,21 @@
+# Local dependencies and generated caches
+node_modules/
+.firebase/
+*.log
+# Local Firebase project configuration
+js/firebase-init.js
+.firebaserc
+# Credentials, environment files and signing material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.apk
+*.aab
+serviceAccount*.json
+*service-account*.json

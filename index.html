@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Splitwise Clone - Expense Sharing App</title>
+  <meta name="theme-color" content="#1CC29F" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+</head>
+<body class="antialiased selection:bg-teal-500 selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- GOOGLE SIGN-IN SCREEN (Shown when signed out or switching accounts) -->
+  <div id="google-login-screen" class="hidden min-h-screen bg-slate-900 flex flex-col justify-center items-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="sw-teal-bg p-6 text-white text-center">
+        <div class="w-12 h-12 rounded-xl bg-white/20 mx-auto flex items-center justify-center text-2xl font-black mb-2">S</div>
+        <h1 class="text-2xl font-bold tracking-tight">Splitwise</h1>
+        <p class="text-xs text-teal-50 mt-1">Less stress when sharing expenses on trips & with flatmates</p>
+      </div>
+
+      <div class="p-6 space-y-4 text-center">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Welcome to Splitwise</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Sign in with your Google account to continue</p>
+          <p id="invite-signin-message" class="text-xs text-teal-700 font-semibold mt-2"></p>
+        </div>
+        <button type="button" id="google-signin-btn"
+          class="w-full py-3 px-4 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg shadow-sm flex items-center justify-center gap-2.5 text-sm font-semibold text-slate-700 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN SPLITWISE APPLICATION SHELL -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col pb-16 md:pb-0">
+    <header class="sw-teal-bg text-white shadow-sm sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" id="brand-logo-btn" class="flex items-center gap-2 font-extrabold text-lg tracking-tight">
+            <span class="w-7 h-7 rounded bg-white text-teal-600 flex items-center justify-center font-black text-base shadow-sm">S</span>
+            <span>Splitwise</span>
+          </button>
+
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+
+          <span class="hidden sm:inline text-xs font-semibold text-teal-50">₹ INR</span>
+
+          <div class="flex items-center gap-2 pl-2 border-l border-white/25">
+            <button type="button" id="top-user-avatar" aria-label="Open account" class="w-7 h-7 rounded-full bg-white text-teal-700 font-bold text-xs flex items-center justify-center">AS</button>
+            <div class="hidden md:block text-left leading-tight">
+              <p id="top-user-name" class="text-xs font-bold">User</p>
+              <p id="top-user-email" class="text-[10px] text-teal-100"></p>
+            </div>
+            <button type="button" id="sign-out-google-btn" title="Sign out"
+              class="ml-1 text-xs bg-teal-800/40 hover:bg-teal-900/60 px-2 py-1 rounded text-teal-50 font-medium transition">
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 md:grid-cols-12 gap-0 md:gap-6 px-0 md:px-4 pt-0 md:pt-5">
+      
+      <!-- LEFT SIDEBAR MENU -->
+      <aside class="hidden md:block md:col-span-3 lg:col-span-2 space-y-5 pr-2">
+        <nav class="space-y-1">
+          <button type="button" id="nav-dashboard" class="nav-item active w-full text-left px-3 py-2 rounded-r-md text-sm flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+            <span>👥</span>
+            <span>Groups</span>
+          </button>
+          <button type="button" id="nav-recent" class="nav-item w-full text-left px-3 py-2 rounded-r-md text-sm flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+            <span>🔔</span>
+            <span>Activity</span>
+          </button>
+          <button type="button" id="nav-all" class="nav-item w-full text-left px-3 py-2 rounded-r-md text-sm flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+            <span>🧑</span>
+            <span>Friends</span>
+          </button>
+          <button type="button" id="nav-account" class="nav-item w-full text-left px-3 py-2 rounded-r-md text-sm flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+            <span>⚙️</span>
+            <span>Account</span>
+          </button>
+        </nav>
+
+        <div class="px-1">
+          <input id="expense-search-input" type="search" placeholder="Filter expenses..."
+            class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-md focus:outline-none focus:border-teal-500" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between px-3 py-1 bg-slate-200/70 rounded text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span>Groups</span>
+            <button type="button" id="open-group-modal-btn" class="text-teal-600 hover:text-teal-800 font-bold">+ add</button>
+          </div>
+          <div id="sidebar-groups-list" class="mt-1.5 space-y-0.5"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between px-3 py-1 bg-slate-200/70 rounded text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span>Friends</span>
+            <button type="button" id="open-friend-modal-btn" class="text-teal-600 hover:text-teal-800 font-bold">+ add</button>
+          </div>
+          <div id="sidebar-friends-list" class="mt-1.5 space-y-0.5"></div>
+        </div>
+      </aside>
+
+      <!-- CENTER MAIN WORKSPACE -->
+      <main id="main-workspace" class="md:col-span-9 lg:col-span-10 bg-white border-x border-b border-t md:rounded-t-xl border-slate-200 shadow-sm min-h-[75vh] flex flex-col">
+        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 id="main-view-title" class="text-xl font-bold text-slate-800">Groups</h1>
+            <p id="main-view-subtitle" class="text-xs text-slate-500 mt-0.5">Your shared expenses in one place</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="open-expense-modal-btn"
+              class="sw-orange-bg text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-md shadow-sm transition">
+              Add an expense
+            </button>
+            <button type="button" id="open-settle-modal-btn"
+              class="sw-teal-bg text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-md shadow-sm transition">
+              Settle up
+            </button>
+          </div>
+        </div>
+
+        <div id="main-view-body" class="flex-1"></div>
+      </main>
+
+      <!-- RIGHT SIDEBAR -->
+      <aside id="right-sidebar-shell" class="hidden md:block md:col-span-3 lg:col-span-3 p-4 md:p-0">
+        <div id="right-sidebar-content"></div>
+      </aside>
+    </div>
+
+    <nav class="mobile-bottom-nav md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 grid grid-cols-4 py-2 text-center z-20">
+      <button type="button" id="mob-nav-groups" class="mobile-nav-item text-xs font-medium text-slate-500 flex flex-col items-center gap-1">
+        <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Groups</span>
+      </button>
+      <button type="button" id="mob-nav-friends" class="mobile-nav-item text-xs font-medium text-slate-500 flex flex-col items-center gap-1">
+        <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><span>Friends</span>
+      </button>
+      <button type="button" id="mob-nav-activity" class="mobile-nav-item relative text-xs font-medium text-slate-500 flex flex-col items-center gap-1">
+        <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></svg></span><span>Activity</span><i id="activity-notification-dot" class="hidden absolute top-0 right-7 w-2 h-2 rounded-full bg-orange-500"></i>
+      </button>
+      <button type="button" id="mob-nav-account" class="mobile-nav-item text-xs font-medium text-slate-500 flex flex-col items-center gap-1">
+        <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3"/><path d="M6 20a6 6 0 0 1 12 0"/></svg></span><span>Account</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: ADD / EDIT AN EXPENSE -->
+  <div id="expense-modal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+    <div class="expense-modal-content bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="sw-teal-bg text-white px-4 py-3 flex items-center justify-between">
+        <h3 id="expense-modal-title" class="font-bold text-sm">Add an expense</h3>
+        <button type="button" id="close-expense-modal-btn" class="text-white/80 hover:text-white font-bold">✕</button>
+      </div>
+      <form id="expense-form" class="p-4 space-y-3.5">
+        <div class="expense-group-context flex items-center gap-2 text-xs border-b border-slate-200 pb-2.5">
+          <span class="font-semibold text-slate-600 whitespace-nowrap">With you and:</span>
+          <select id="exp-group-select" class="w-full px-2 py-1 border border-slate-300 rounded font-semibold text-slate-800 bg-slate-50"></select>
+        </div>
+
+        <div class="expense-primary-field">
+          <label class="sr-only" for="exp-desc-input">Description</label>
+          <input id="exp-desc-input" type="text" placeholder="Enter a description" required
+            class="w-full px-3 py-3 text-base border-b-2 border-teal-500 focus:outline-none" />
+        </div>
+
+        <div class="expense-amount-field flex items-center gap-3">
+          <span class="rupee-symbol" aria-hidden="true">₹</span>
+          <label class="sr-only" for="exp-amount-input">Amount in rupees</label>
+          <input id="exp-amount-input" type="number" step="0.01" min="0.01" placeholder="0.00" required
+            class="w-full px-2 py-3 text-3xl font-semibold border-b border-slate-300 focus:outline-none focus:border-teal-500" />
+        </div>
+
+        <div class="flex items-center justify-center gap-2 text-sm py-2">
+          <span>Paid by</span>
+          <select id="exp-payer-select" class="px-3 py-2 border border-slate-300 rounded-md bg-white font-semibold text-teal-700"></select>
+          <span>and split</span>
+          <span class="text-teal-700 font-semibold">fairly</span>
+        </div>
+
+        <div class="expense-advanced-fields grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Category</label>
+            <select id="exp-category-select" class="w-full px-2 py-2 text-sm border border-slate-300 rounded-md bg-white">
+              <option value="Dining">🍽️ Dining</option><option value="Groceries">🛒 Groceries</option><option value="Hotel">🏨 Hotel</option><option value="Utilities">⚡ Utilities</option><option value="Transport">🚕 Transport</option><option value="Entertainment">🎬 Fun</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Date</label>
+            <input id="exp-date-input" type="date"
+              class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-md" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Split options</label>
+          <div class="flex bg-slate-100 p-1 rounded-lg gap-1 mb-2">
+            <button type="button" id="split-tab-equal" class="flex-1 py-1.5 text-xs font-bold rounded-md bg-teal-600 text-white shadow-sm">= Equally</button>
+            <button type="button" id="split-tab-exact" class="flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-600">1.23 Exact</button>
+            <button type="button" id="split-tab-percent" class="flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-600">% Percent</button>
+          </div>
+          <div id="exp-split-members-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" id="cancel-expense-modal-btn" class="px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-md">Cancel</button>
+          <button type="submit" class="sw-teal-bg text-white px-4 py-1.5 text-xs font-bold rounded-md shadow-sm">Save expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SETTLE UP -->
+  <div id="settle-modal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
+      <div class="sw-teal-bg text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Settle up</h3>
+        <button type="button" id="close-settle-modal-btn" class="text-white/80 hover:text-white font-bold">✕</button>
+      </div>
+      <form id="settle-form" class="p-4 space-y-3.5">
+        <div>
+          <p id="settle-balance-hint" class="text-xs text-slate-500">Choose a group member with an outstanding balance.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Settle with</label>
+          <select id="settle-friend-select" class="w-full px-3 py-2 text-xs font-semibold border border-slate-300 rounded-md bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Group</label>
+        <select id="settle-group-select" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-md bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Amount</label>
+          <input id="settle-amount-input" type="number" step="0.01" min="0.01" required
+            class="w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-md" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" id="cancel-settle-modal-btn" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-md">Cancel</button>
+          <button type="submit" class="sw-teal-bg text-white px-4 py-1.5 text-xs font-bold rounded-md">Settle this balance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CREATE NEW GROUP -->
+  <div id="group-modal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
+      <div class="sw-teal-bg text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Start a new group</h3>
+        <button type="button" id="close-group-modal-btn" class="text-white/80 hover:text-white font-bold">✕</button>
+      </div>
+      <form id="group-form" class="p-4 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Group Name</label>
+          <input id="new-group-name" type="text" placeholder="e.g. Goa Roadtrip 2026" required
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Group Type</label>
+          <select id="new-group-type" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-md bg-white">
+            <option value="Trip">✈️ Trip</option>
+            <option value="Home">🏠 Home / Flatmates</option>
+            <option value="Food">🍕 Dining / Couple</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Include Friends</label>
+          <div id="new-group-members-checklist" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+        </div>
+        <div class="flex justify-end pt-2 border-t border-slate-200">
+          <button type="submit" class="sw-teal-bg text-white px-4 py-1.5 text-xs font-bold rounded-md">Save group</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ADD A FRIEND -->
+  <div id="friend-modal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
+      <div class="sw-teal-bg text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Invite a member</h3>
+        <button type="button" id="close-friend-modal-btn" class="text-white/80 hover:text-white font-bold">✕</button>
+      </div>
+      <form id="friend-form" class="p-4 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Group</label>
+          <select id="invite-group-select" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-md bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Invite to this group by email</label>
+          <input id="new-friend-email" type="email" placeholder="friend@example.com" required
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md" />
+        </div>
+        <div class="flex justify-end pt-2 border-t border-slate-200">
+          <button type="submit" class="sw-teal-bg text-white px-4 py-1.5 text-xs font-bold rounded-md">Add friend</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6 (STEP 2): EXPENSE INSPECTOR, EDIT & COMMENTS -->
+  <div id="members-modal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+    <form id="members-form" class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-4 space-y-3">
+      <div class="flex justify-between"><h3 class="font-bold">Add members</h3><button type="button" id="close-members-modal">✕</button></div>
+      <input id="members-group-id" type="hidden">
+      <div id="members-friends-list" class="space-y-2"></div>
+      <label class="block text-xs font-semibold">Invite by email<input id="member-invite-email" type="email" placeholder="friend@example.com" class="mt-1 w-full px-3 py-2 border rounded"></label>
+      <button class="sw-teal-bg text-white rounded px-4 py-2 text-sm font-semibold">Add selected / invite</button>
+    </form>
+  </div>
+
+  <!-- MODAL 6 (STEP 2): EXPENSE INSPECTOR, EDIT & COMMENTS -->
+  <div id="expense-detail-modal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="sw-teal-bg text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Expense Details & Notes</h3>
+        <button type="button" id="close-expense-detail-btn" class="text-white/80 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div class="flex items-center gap-3">
+            <div id="detail-exp-icon" class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-xl">🧾</div>
+            <div>
+              <h4 id="detail-exp-title" class="text-base font-bold text-slate-800">Expense Name</h4>
+              <p id="detail-exp-meta" class="text-xs text-slate-500">Group • Date</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p id="detail-exp-amount" class="text-lg font-extrabold text-teal-700">₹0.00</p>
+            <button type="button" id="edit-this-expense-btn" class="text-xs font-bold text-orange-600 hover:underline">✏️ Edit bill</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Per-Member Breakdown</p>
+          <div id="detail-exp-splits" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Comments & Receipt Notes</p>
+          <div id="detail-exp-comments-list" class="space-y-2 max-h-32 overflow-y-auto mb-2.5"></div>
+          <form id="detail-comment-form" class="flex gap-2">
+            <input id="detail-comment-input" type="text" placeholder="Add a comment or UPI reference..." required
+              class="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-teal-500" />
+            <button type="submit" class="sw-teal-bg text-white px-3 py-1.5 text-xs font-bold rounded-md">Post</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/firebase-auth.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
