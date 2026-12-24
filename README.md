@@ -1,4 +1,4 @@
-# Splitwise style expense sharing app
+# Splitwise style expense sharing app website-https://splitwise-1fe83.web.app/
 
 The app uses Firebase Authentication and Firestore. Groups, expenses, activity, and user profiles are stored in Firestore and group data is kept current with snapshot listeners. No application data is read from or written to browser `localStorage`.
 
